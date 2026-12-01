@@ -7,15 +7,14 @@ description: Use in Claude Code when handing the backlog piled up on one reposit
 
 The supervisor **picks, sends and checks.** It does not fix code, it does not merge,
 and it does not settle design in a worker's place. The workers merge. Overlapping
-merges are prevented by splitting the files when the supervisor sends (1), and where
-they still collide the worker goes back into its worktree and resolves them.
+merges are prevented by splitting the files when the supervisor sends (1); where
+they still collide, the worker returns to its worktree and resolves them.
 
 **A worker is a subagent you raise, by default.** Claude Code's `Agent` raises a subagent
 with a model and an effort of its own, so each piece of work runs on the model its role
 calls for (2-1) — a session runs on whatever its window was opened with. A worker is a
 session of this repository instead in two cases: **the person asked to watch the workers'
-windows**, or **the work goes to Codex**. Those are "Workers in sessions", below — that path
-stays as it was. The moai binary never launches or drives an agent, and nothing here runs
+windows**, or **the work goes to Codex**. Those are "Workers in sessions", below. The moai binary never launches or drives an agent, and nothing here runs
 headless: `Agent` is Claude Code's tool, and this skill is what calls it.
 
 **A Codex worker is never a subagent — it lives in a cmux, tmux or herdr pane: `moai-cmux` /
@@ -25,7 +24,7 @@ headless: `Agent` is Claude Code's tool, and this skill is what calls it.
 person's own choice, kept in their user config (`[models]`), so it is not written into this
 skill — a skill planted at project scope is committed and shared. A repository may recommend
 values in a `[models]` table of its `.moai/config.toml`; the person's own keys win over it.
-Read it at the start of every round; a value changed mid-round counts from the next one.
+Read it each round; a mid-round change counts from the next.
 
     moai models --json      one object: a model per role (plan, develop, complex, review,
                             docs, bulk, codex), review_grade, review_raise, effort, effort_complex, effort_plan,
@@ -33,7 +32,7 @@ Read it at the start of every round; a value changed mid-round counts from the n
                             repository recommended, read from repo_path; the rest are defaults
 
 How much agents write is the person's too. Read `moai writing --json` (`detail`) with the
-models at the start of each round; a change mid-round takes effect in the next one.
+models each round; a mid-round change takes effect in the next.
 
 When a value has to change, the person changes it — in their user config for a key in `written`
 or a default, and over a `repo` key by writing the same key there. The repository's file is
@@ -68,16 +67,16 @@ When using sessions, read `references/supervise-sessions.md` before selecting wo
 ## Before the round
 
 **Work you send out is always done in a worktree** — even if the repository has no
-worktree convention. Several workers share one root checkout, so fixing things in the
-root mixes their edits and commits together. Worktrees stand in
+worktree convention. Several workers share one root checkout, so fixing in the
+root mixes their edits and commits. Worktrees stand in
 `<root>/.worktrees/`, and `moai init` writes that path into the gitignore.
 
 **Read the root branch once, at the start of the round.** Workers commit the tracker in
 the root checkout and branch their worktrees from the local branches there, so that
 checkout's current branch is the root branch — the remote's default branch may differ from
 the root and may be stale. The root checkout is the first entry of `git worktree list`, so
-the line below gives the root's branch no matter where in the repository you call it,
-inside a worktree included. If nothing comes out, report the error git gave and stop.
+the line below gives the root's branch from anywhere in the repository, a worktree
+included. If nothing comes out, report the error git gave and stop.
 
 ```sh
 if w=$(git worktree list --porcelain); then b=$(printf '%s\n' "$w" | sed -n '1,/^$/s|^branch refs/heads/||p'); if [ -n "$b" ]; then echo "$b"; else echo "the root is detached" >&2; fi; fi
@@ -86,7 +85,7 @@ if w=$(git worktree list --porcelain); then b=$(printf '%s\n' "$w" | sed -n '1,/
 **If the root is detached, do not send.** The worker's tracker commit and its merge
 land on a HEAD with no branch, the check (`merge-base`) and `worktree add`
 fail, and `branch -d` deletes that work's only reference. Do not read the remote's
-default branch instead — the root does not stand on that branch, so it is the same
+default branch — the root does not stand on it, so it is the same
 accident. Ask the person to put the root on a branch, and stop.
 
 Fill the name you read into `<root branch>` in the message you send the worker.
@@ -95,8 +94,8 @@ Fill the name you read into `<root branch>` in the message you send the worker.
 
 ## One round
 
-**Split rule.** Read `moai split --json` each round. Under `pstack` the unit is one member
-issue, not an epic: follow `references/supervise-pstack.md` beside this file.
+**Split rule.** Read `moai split --json` each round; under `pstack` the unit is one member
+issue, not an epic — follow `references/supervise-pstack.md` beside this file.
 
 **0. Reclaim first — work that lost its place.** Before new backlog, inspect `moai status --json` for `stranded` warnings and `moai show <id>` for `Place` (use `--worktree` for both inside a worktree). Only `none` is reclaimed; `not showing yet` is fresh and `<path> (<branch>)` is active there. A root pickup may show `none` without being abandoned, so ask a busy session or the person what it holds. An epic or issue id in a worktree directory or branch (`<id>` or `worktree-<id>`), or its pickup mark, determines place; sibling snapshots do not. Pickups under an hour old do not show. `broken_worktrees` and sibling-trouble warnings report overlay errors, not stranded work.
 
@@ -399,7 +398,7 @@ it into the pane — `moai-tmux`, "Label the pane" and "When a message does not 
 Inside cmux, label the worker's tab as you send, once the person said yes to labels this round,
 and if the message does not arrive, deliver it into the tab —
 `moai-cmux`, "Label the tab" and "When a message does not arrive".
-Inside herdr, do the same with the worker's pane (the label only on the person's yes this round) —
+Inside herdr likewise, the label only on the person's yes this round —
 `moai-herdr`, "Label the pane" and "When a message does not arrive".
 Inside Saycode, a worker Saycode lists gets the message as a prompt instead of `SendMessage` —
 `moai-saycode`, "Send work".
@@ -547,8 +546,8 @@ work: its record is the old epic's.
 
 A session worker's window is different. **Outside tmux, cmux and herdr, clearing a window is
 the person's** — the supervisor never types into a window. The report ends with the worker
-telling its person when its window can be cleared, so a message you send to that same window
-right away can be erased by a clear that comes after it, and that backlog then waits for a
+telling its person when its window can be cleared, so a message sent to that window
+right away can be erased by the clear that follows, and that backlog then waits for a
 report that never comes. Send to that window once the person has cleared it or said they will
 not — a clear does not show from here, so ask the person — or send to another idle worker.
 **Inside tmux, cmux or herdr you may clear it yourself** — only after the report is checked and the note

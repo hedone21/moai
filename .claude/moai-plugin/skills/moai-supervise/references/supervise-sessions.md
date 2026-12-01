@@ -62,8 +62,7 @@ line plants it, and carry on as if outside cmux.
 (`/tmp/cmux-…`), `moai-herdr` gives you the same hands on the workers' herdr panes, at the same five points: it finds a
 worker's pane from its session, opens new worker panes (2) once the person says yes, labels a pane as
 you send and delivers a message `SendMessage` could not (3), notices a worker that waits on the person (4), and clears a reported window (5).
-It also runs a Codex worker in a herdr pane. It needs herdr 0.8.0 or later and says so itself. Inside herdr in a cmux tab you are in herdr,
-not cmux. `moai-herdr` is optional the same way (`moai skill install --with moai-herdr`); without it,
+It also runs a Codex worker in a herdr pane. It needs herdr 0.8.0 or later and says so itself. `moai-herdr` is optional the same way (`moai skill install --with moai-herdr`); without it,
 tell the person that one line plants it, and carry on as if outside herdr.
 
 **Inside Saycode, load `moai-saycode` too — it comes first.** When `SAYCODE_AGENT_ENV` is `1`
